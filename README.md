@@ -21,7 +21,7 @@ import { FlashAlpha } from 'flashalpha';
 
 const fa = new FlashAlpha('your-api-key'); // Get a free key at flashalpha.com
 
-// A Free key covers single stocks, one expiry per call.
+// A Free key covers stocks such as AAPL, with one later expiry per GEX call.
 // Pick the first AAPL expiry after today (a same-day expiry needs Growth).
 const today = new Date().toISOString().slice(0, 10);
 const chain = await fa.options('AAPL');
@@ -33,7 +33,8 @@ const expiry = (chain.expirations ?? [])
 // Gamma exposure by strike for that expiry
 const gex = await fa.gex('AAPL', { expiration: expiry });
 console.log('Net GEX:', gex.net_gex);
-// gamma_flip is null unless gamma_flip_status === 'available'.
+// Use gamma_flip as a level only when gamma_flip_status is "available".
+// Any other status means the level is unverified or missing.
 console.log('Gamma flip:', gex.gamma_flip, `(${gex.gamma_flip_status})`);
 ```
 
@@ -175,10 +176,10 @@ return a bare JSON array - see the note at the end of this section.
 // GEX across all expiries needs Growth. ETFs such as SPY need Basic or higher.
 const gex = await fa.gex('SPY');
 
-gex.data_as_of.equity_options_feed; // '2026-08-25T18:48:58.204Z'
-gex.data_as_of.oi_feed;             // '2026-08-24T20:00:00.000Z'  prior session's close
-gex.data_as_of.node;                // 'fa2'
-gex.endpoint_version;               // '2026.08.25'
+console.log(gex.data_as_of?.equity_options_feed); // '2026-08-25T18:48:58.204Z'
+console.log(gex.data_as_of?.oi_feed);             // '2026-08-24T20:00:00.000Z'  prior session's close
+console.log(gex.data_as_of?.node);                // 'fa2'
+console.log(gex.endpoint_version);                // '2026.08.25'
 ```
 
 `DataAsOf` is exported from the package root, so the object is typed rather than an
@@ -432,10 +433,10 @@ Use the `=F` suffix - bare `ES`/`NQ` are equities, not futures. In raw REST path
 ### gex / dex / vex / chex
 
 ```typescript
-// ETFs such as SPY need Basic or higher.
-await fa.gex('SPY', {
-  expiration: '2024-12-20', // filter by expiration date (YYYY-MM-DD)
-  minOi: 100,               // minimum open interest filter (gex only)
+// expiry comes from the Quick Start.
+await fa.gex('AAPL', {
+  expiration: expiry, // filter by expiration date (YYYY-MM-DD)
+  minOi: 100,         // minimum open interest filter (gex only)
 });
 ```
 

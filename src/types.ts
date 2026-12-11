@@ -2967,7 +2967,7 @@ export interface FlowOptionLeaderRow {
 /**
  * Cross-symbol option-flow leaderboard from
  * `GET /v1/flow/options/leaderboard`. Top `n` net-dollar buyers and
- * sellers over the window. Refreshes about every 30s. Requires the Alpha plan.
+ * sellers over the window. Requires the Alpha plan.
  */
 export interface FlowOptionLeaderboardResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3024,7 +3024,7 @@ export interface FlowOutlierRow {
 
 /**
  * Cross-symbol option-flow outliers from
- * `GET /v1/flow/options/outliers`. Refreshes about every 30s. Requires the Alpha plan.
+ * `GET /v1/flow/options/outliers`. Requires the Alpha plan.
  */
 export interface FlowOptionOutliersResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3070,7 +3070,7 @@ export interface FlowStockLeaderRow {
 
 /**
  * Cross-symbol stock-flow leaderboard from
- * `GET /v1/flow/stocks/leaderboard`. Refreshes about every 30s. Requires the Alpha plan.
+ * `GET /v1/flow/stocks/leaderboard`. Requires the Alpha plan.
  */
 export interface FlowStockLeaderboardResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3091,7 +3091,7 @@ export interface FlowStockLeaderboardResponse {
 
 /**
  * Cross-symbol stock-flow outliers from
- * `GET /v1/flow/stocks/outliers`. Refreshes about every 30s. Requires the Alpha plan.
+ * `GET /v1/flow/stocks/outliers`. Requires the Alpha plan.
  */
 export interface FlowStockOutliersResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
