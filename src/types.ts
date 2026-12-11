@@ -2567,7 +2567,7 @@ export interface FlowLiveResponse {
   data_as_of?: DataAsOf;
 }
 
-// ── Raw flow data (camelCase wire keys, proxied from the ingest tier) ────────
+// ── Raw flow data (camelCase wire keys) ────────
 
 /** A single option trade print (`trades[]` element). */
 export interface FlowOptionTrade {

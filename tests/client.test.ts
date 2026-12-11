@@ -1168,7 +1168,7 @@ describe('sellWindow()', () => {
           {
             structure: 'short_put',
             exit: 'expiry',
-            legs: [{ side: 'sell', quantity: 1, type: 'put', strike: 690, delta: -0.2, bid: 0.5, ask: 0.6 }],
+            legs: [{ side: 'sell', quantity: 1, type: 'put', strike: 697, delta: -0.2, bid: 0.5, ask: 0.6 }],
             mid_credit: 0.55,
           },
         ],
@@ -1184,7 +1184,7 @@ describe('sellWindow()', () => {
     const answer = await makeClient(fetchFn).sellWindow('SPY');
     expect(getCalledUrl(calls).pathname).toBe('/v1/strategies/sell-window/SPY');
     expect(getCalledUrl(calls).search).toBe('');
-    expect(answer.windows?.[0].candidates?.[0].legs?.[0].strike).toBe(690);
+    expect(answer.windows?.[0].candidates?.[0].legs?.[0].strike).toBe(697);
     expect(answer.windows?.[3].expiry).toBeUndefined();
   });
 
