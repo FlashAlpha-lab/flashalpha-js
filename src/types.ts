@@ -2130,8 +2130,8 @@ export interface TickersResponse {
 /**
  * Currently-queried symbols from `GET /v1/symbols`.
  *
- * `symbols` is the list of symbols with live data updating in the
- * in-memory store; `note` is a server-side annotation; `last_updated`
+ * `symbols` is the list of symbols with live data; `note` is a
+ * server-side annotation; `last_updated`
  * is the ISO timestamp of the most recent refresh.
  */
 export interface SymbolsResponse {
@@ -3987,7 +3987,7 @@ export interface VixStateResponse {
 
 export interface UniverseSymbol {
   symbol?: string;
-  /** 1 = high-traffic loop; 2 = remaining curated symbols. */
+  /** 1 = high-traffic symbols; 2 = remaining curated symbols. */
   tier?: number | null;
   is_pre_warmed?: boolean;
 }

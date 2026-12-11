@@ -178,7 +178,7 @@ const gex = await fa.gex('SPY');
 
 console.log(gex.data_as_of?.equity_options_feed); // '2026-08-25T18:48:58.204Z'
 console.log(gex.data_as_of?.oi_feed);             // '2026-08-24T20:00:00.000Z'  prior session's close
-console.log(gex.data_as_of?.node);                // 'fa2'
+console.log(gex.data_as_of?.node);                // 'api-1'
 console.log(gex.endpoint_version);                // '2026.08.25'
 ```
 
