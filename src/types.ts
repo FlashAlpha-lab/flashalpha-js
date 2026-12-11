@@ -707,7 +707,7 @@ export interface MaxPainResponse {
 // VVIX, SKEW, SPX, MOVE, fear-and-greed) in one call.
 //
 // Dual-mode auth: with a valid API key the response is LIVE; without one,
-// the API silently falls back to a previous-day cached snapshot — useful
+// the API silently falls back to the previous trading session's snapshot — useful
 // for unauthenticated marketing/playground usage but always inspect
 // `as_of` and `market_open` to be sure you have what you expect.
 
@@ -842,7 +842,7 @@ export interface StockSummaryTopStrike {
  * and an OI-weighted DTE.
  *
  * `null` on the response when there's no usable options data
- * (illiquid name, weekend cache miss, etc.).
+ * (illiquid name, no data loaded yet, etc.).
  */
 export interface StockSummaryExposure {
   /** Net dealer gamma exposure ($ per 1% spot move). */
@@ -971,7 +971,7 @@ export interface StockSummaryMacro {
  *     basis, fear-and-greed)
  *
  * Dual-mode auth: with a valid `X-Api-Key` the response is LIVE; without
- * one, the API silently falls back to a previous-day cached snapshot
+ * one, the API silently falls back to the previous trading session's snapshot
  * (useful for marketing/playground usage but always inspect `as_of` and
  * `market_open` to confirm you have what you expect).
  *
@@ -2130,8 +2130,8 @@ export interface TickersResponse {
 /**
  * Currently-queried symbols from `GET /v1/symbols`.
  *
- * `symbols` is the list of symbols with live data updating in the
- * in-memory store; `note` is a server-side annotation; `last_updated`
+ * `symbols` is the list of symbols with live data; `note` is a
+ * server-side annotation; `last_updated`
  * is the ISO timestamp of the most recent refresh.
  */
 export interface SymbolsResponse {
@@ -2567,7 +2567,7 @@ export interface FlowLiveResponse {
   data_as_of?: DataAsOf;
 }
 
-// ── Raw flow data (camelCase wire keys, proxied from the ingest tier) ────────
+// ── Raw flow data (camelCase wire keys) ────────
 
 /** A single option trade print (`trades[]` element). */
 export interface FlowOptionTrade {
@@ -2967,7 +2967,7 @@ export interface FlowOptionLeaderRow {
 /**
  * Cross-symbol option-flow leaderboard from
  * `GET /v1/flow/options/leaderboard`. Top `n` net-dollar buyers and
- * sellers over the window. Cached ~30s. Requires the Alpha plan.
+ * sellers over the window. Requires the Alpha plan.
  */
 export interface FlowOptionLeaderboardResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3024,7 +3024,7 @@ export interface FlowOutlierRow {
 
 /**
  * Cross-symbol option-flow outliers from
- * `GET /v1/flow/options/outliers`. Cached ~30s. Requires the Alpha plan.
+ * `GET /v1/flow/options/outliers`. Requires the Alpha plan.
  */
 export interface FlowOptionOutliersResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3070,7 +3070,7 @@ export interface FlowStockLeaderRow {
 
 /**
  * Cross-symbol stock-flow leaderboard from
- * `GET /v1/flow/stocks/leaderboard`. Cached ~30s. Requires the Alpha plan.
+ * `GET /v1/flow/stocks/leaderboard`. Requires the Alpha plan.
  */
 export interface FlowStockLeaderboardResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3091,7 +3091,7 @@ export interface FlowStockLeaderboardResponse {
 
 /**
  * Cross-symbol stock-flow outliers from
- * `GET /v1/flow/stocks/outliers`. Cached ~30s. Requires the Alpha plan.
+ * `GET /v1/flow/stocks/outliers`. Requires the Alpha plan.
  */
 export interface FlowStockOutliersResponse {
   /** When the snapshot was generated (ISO-8601 UTC). */
@@ -3987,7 +3987,7 @@ export interface VixStateResponse {
 
 export interface UniverseSymbol {
   symbol?: string;
-  /** 1 = high-traffic loop; 2 = remaining curated symbols. */
+  /** 1 = high-traffic symbols; 2 = remaining curated symbols. */
   tier?: number | null;
   is_pre_warmed?: boolean;
 }

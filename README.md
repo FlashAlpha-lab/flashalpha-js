@@ -1,10 +1,10 @@
 # flashalpha
 
-Official JavaScript/TypeScript SDK for the [FlashAlpha](https://flashalpha.com) options analytics API.
+Official JavaScript/TypeScript SDK for the [FlashAlpha](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=intro) options analytics API.
 
 Get a **live options screener** (filter/rank symbols by GEX, VRP, IV, greeks, harvest scores, and custom formulas), gamma exposure (GEX), delta exposure (DEX), vanna exposure (VEX), charm exposure (CHEX), implied volatility, volatility surface, 0DTE analytics, BSM greeks, Kelly criterion position sizing, and more — all from a single npm package.
 
-> 🔑 **[Get a free API key at flashalpha.com →](https://flashalpha.com)** · 📚 [API documentation](https://flashalpha.com/docs) · 💹 [FlashAlpha options analytics API](https://flashalpha.com)
+> 🔑 **[Get a free API key at flashalpha.com →](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=intro)** · 📚 [API documentation](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=intro) · 💹 [FlashAlpha options analytics API](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=intro)
 
 Requires Node.js 18+ (uses the built-in `fetch` API — zero dependencies).
 
@@ -19,15 +19,87 @@ npm install flashalpha
 ```typescript
 import { FlashAlpha } from 'flashalpha';
 
-const fa = new FlashAlpha('your-api-key');
+const fa = new FlashAlpha('your-api-key'); // Get a free key at flashalpha.com
 
-// Gamma exposure for SPY
-const gex = await fa.gex('SPY');
-console.log(gex);
+// A Free key covers stocks such as AAPL, with one later expiry per GEX call.
+// Pick the first AAPL expiry after today (a same-day expiry needs Growth).
+const today = new Date().toISOString().slice(0, 10);
+const chain = await fa.options('AAPL');
+const expiry = (chain.expirations ?? [])
+  .map((e) => e.expiration)
+  .filter((d): d is string => d !== undefined && d > today)
+  .sort()[0];
 
-// Filter by expiration and minimum open interest
-const gexFiltered = await fa.gex('SPY', { expiration: '2024-12-20', minOi: 100 });
+// Gamma exposure by strike for that expiry
+const gex = await fa.gex('AAPL', { expiration: expiry });
+console.log('Net GEX:', gex.net_gex);
+// Use gamma_flip as a level only when gamma_flip_status is "available".
+// Any other status means the level is unverified or missing.
+console.log('Gamma flip:', gex.gamma_flip, `(${gex.gamma_flip_status})`);
+```
 
+> Sample response, trimmed. Values are illustrative, not market data. Your key returns live numbers in the same shape.
+
+```json
+{
+  "symbol": "AAPL",
+  "underlying_price": 250.0,
+  "as_of": "2026-12-11T15:30:00Z",
+  "gamma_flip": 246.5,
+  "gamma_flip_status": "available",
+  "net_gex": 412500000,
+  "net_gex_label": "positive",
+  "strikes": [
+    {
+      "strike": 245.0,
+      "call_gex": 38200000,
+      "put_gex": -51700000,
+      "net_gex": -13500000,
+      "call_oi": 8400,
+      "put_oi": 11300,
+      "call_volume": 1920,
+      "put_volume": 2610,
+      "call_oi_change": 350,
+      "put_oi_change": -120
+    },
+    {
+      "strike": 250.0,
+      "call_gex": 96400000,
+      "put_gex": -42100000,
+      "net_gex": 54300000,
+      "call_oi": 21500,
+      "put_oi": 9200,
+      "call_volume": 5480,
+      "put_volume": 2050,
+      "call_oi_change": 1210,
+      "put_oi_change": 40
+    },
+    {
+      "strike": 255.0,
+      "call_gex": 71800000,
+      "put_gex": -9600000,
+      "net_gex": 62200000,
+      "call_oi": 16900,
+      "put_oi": 2300,
+      "call_volume": 3870,
+      "put_volume": 640,
+      "call_oi_change": 880,
+      "put_oi_change": -15
+    }
+  ],
+  "endpoint_version": "2026.12.04",
+  "data_as_of": {
+    "equity_feed": "2026-12-11T15:30:00Z",
+    "equity_options_feed": "2026-12-11T15:30:00Z"
+  }
+}
+```
+
+`fa.gex()` resolves to this JSON as a plain object, typed as `GexResponse`.
+
+More calls:
+
+```typescript
 // BSM greeks
 const greeks = await fa.greeks({ spot: 500, strike: 500, dte: 30, sigma: 0.20 });
 console.log(greeks);
@@ -37,10 +109,10 @@ const iv = await fa.iv({ spot: 500, strike: 500, dte: 30, price: 10.5 });
 console.log(iv);
 
 // Live stock quote
-const quote = await fa.stockQuote('SPY');
+const quote = await fa.stockQuote('AAPL');
 console.log(quote);
 
-// Live options screener — harvestable VRP setups
+// Live options screener, harvestable VRP setups (Growth+)
 const result = await fa.screener({
   filters: {
     op: 'and',
@@ -55,7 +127,7 @@ const result = await fa.screener({
 });
 ```
 
-Get your API key at [flashalpha.com](https://flashalpha.com).
+Get your API key at [flashalpha.com](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=quick-start).
 
 ## sell-window: should you sell options today?
 
@@ -101,12 +173,13 @@ deployment that produced it. That is every method on this client except the hand
 return a bare JSON array - see the note at the end of this section.
 
 ```ts
+// GEX across all expiries needs Growth. ETFs such as SPY need Basic or higher.
 const gex = await fa.gex('SPY');
 
-gex.data_as_of.equity_options_feed; // '2026-08-25T18:48:58.204Z'
-gex.data_as_of.oi_feed;             // '2026-08-24T20:00:00.000Z'  prior session's close
-gex.data_as_of.node;                // 'fa2'
-gex.endpoint_version;               // '2026.08.25'
+console.log(gex.data_as_of?.equity_options_feed); // '2026-08-25T18:48:58.204Z'
+console.log(gex.data_as_of?.oi_feed);             // '2026-08-24T20:00:00.000Z'  prior session's close
+console.log(gex.data_as_of?.node);                // 'api-1'
+console.log(gex.endpoint_version);                // '2026.08.25'
 ```
 
 `DataAsOf` is exported from the package root, so the object is typed rather than an
@@ -156,8 +229,8 @@ response headers instead - but this client returns the parsed body only and does
 surface response headers, so the envelope is **not reachable through those methods**.
 Call the HTTP endpoint directly if you need provenance for one of them.
 
-Full reference: <https://flashalpha.com/docs/lab-api-overview#response-envelope> and the
-methodology whitepaper at <https://flashalpha.com/methodology#freshness-reporting>.
+Full reference: [flashalpha.com/docs/lab-api-overview#response-envelope](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=data-as-of#response-envelope) and the
+methodology whitepaper at [flashalpha.com/methodology#freshness-reporting](https://flashalpha.com/methodology?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=data-as-of#freshness-reporting).
 
 ## All Methods
 
@@ -360,15 +433,17 @@ Use the `=F` suffix - bare `ES`/`NQ` are equities, not futures. In raw REST path
 ### gex / dex / vex / chex
 
 ```typescript
-await fa.gex('SPY', {
-  expiration: '2024-12-20', // filter by expiration date (YYYY-MM-DD)
-  minOi: 100,               // minimum open interest filter (gex only)
+// expiry comes from the Quick Start.
+await fa.gex('AAPL', {
+  expiration: expiry, // filter by expiration date (YYYY-MM-DD)
+  minOi: 100,         // minimum open interest filter (gex only)
 });
 ```
 
 ### zeroDte
 
 ```typescript
+// Requires Growth+
 await fa.zeroDte('SPY', {
   strikeRange: 10, // number of strikes around ATM to include
 });
@@ -466,7 +541,7 @@ import {
 const fa = new FlashAlpha('your-api-key');
 
 try {
-  const data = await fa.gex('SPY');
+  const data = await fa.gex('SPY'); // GEX across all expiries needs Growth
 } catch (err) {
   if (err instanceof AuthenticationError) {
     console.error('Invalid API key — check your credentials.');
@@ -527,8 +602,8 @@ import type {
 
 ## Links
 
-- [FlashAlpha](https://flashalpha.com) — API keys, docs, pricing
-- [API Documentation](https://flashalpha.com/docs)
+- [FlashAlpha](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=links) — API keys, docs, pricing
+- [API Documentation](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-js&utm_content=links)
 - [Examples](https://github.com/FlashAlpha-lab/flashalpha-examples) — runnable tutorials
 - [GEX Explained](https://github.com/FlashAlpha-lab/gex-explained) — gamma exposure theory and code
 - [TradingView GEX by FlashAlpha](https://github.com/FlashAlpha-lab/tradingview-gex-flashalpha) - call wall, put wall, gamma flip and max pain on a live candlestick chart
@@ -542,14 +617,14 @@ MIT. See [LICENSE](LICENSE).
 
 ## What the paid tiers unlock
 
-The free tier covers single-expiry GEX on equities, key levels, the BSM Greeks/IV
-calculator and stock quotes. Paid tiers add:
+A Free key covers single-expiry GEX on stocks such as AAPL. It also covers key levels,
+the BSM Greeks/IV calculator and stock quotes. Paid tiers add:
 
 - **DEX, VEX (vanna) and CHEX (charm) exposure, plus max pain** — from the **Basic tier**
   ($79/mo), with ETF and index symbols.
 - **Full-chain GEX, 0DTE and flow analytics** — from the **Growth tier** ($299/mo).
 - **Point-in-time replay since 2017, SVI vol surfaces, VRP analytics, higher-order Greeks**,
-  uncached and unlimited — the **Alpha tier** ($1,499/mo). FlashAlpha is one of the only
+  unlimited — the **Alpha tier** ($1,499/mo). FlashAlpha is one of the only
   public APIs publishing aggregate vanna and charm exposure across the full universe, with
   no look-ahead and no training-serving skew.
 
