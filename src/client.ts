@@ -932,8 +932,8 @@ export class FlashAlpha {
 
   /**
    * Live options screener — filter and rank symbols by gamma exposure, VRP,
-   * volatility, greeks, and more. Powered by an in-memory store updated every
-   * 5-10s from live market data.
+   * volatility, greeks, and more. Computes results on demand from live market
+   * data.
    *
    * Growth: 10-symbol universe, up to 10 rows. Alpha: ~250 symbols, up to 50
    * rows, formulas, and harvest/dealer-flow-risk scores.

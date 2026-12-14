@@ -1156,7 +1156,7 @@ describe('sellWindow()', () => {
   const sellDay = {
     symbol: 'SPY',
     session: '2026-10-16',
-    spot: 772.255,
+    spot: 700.0,
     quoted_at: '2026-10-16T13:35:00Z',
     legs_indicative: false,
     windows: [
@@ -1168,8 +1168,8 @@ describe('sellWindow()', () => {
           {
             structure: 'short_put',
             exit: 'expiry',
-            legs: [{ side: 'sell', quantity: 1, type: 'put', strike: 769, delta: -0.19, bid: 0.39, ask: 0.4 }],
-            mid_credit: 0.395,
+            legs: [{ side: 'sell', quantity: 1, type: 'put', strike: 697, delta: -0.2, bid: 0.5, ask: 0.6 }],
+            mid_credit: 0.55,
           },
         ],
       },
@@ -1184,7 +1184,7 @@ describe('sellWindow()', () => {
     const answer = await makeClient(fetchFn).sellWindow('SPY');
     expect(getCalledUrl(calls).pathname).toBe('/v1/strategies/sell-window/SPY');
     expect(getCalledUrl(calls).search).toBe('');
-    expect(answer.windows?.[0].candidates?.[0].legs?.[0].strike).toBe(769);
+    expect(answer.windows?.[0].candidates?.[0].legs?.[0].strike).toBe(697);
     expect(answer.windows?.[3].expiry).toBeUndefined();
   });
 
@@ -1195,7 +1195,7 @@ describe('sellWindow()', () => {
 });
 
 // ── expiry impact and strike dependency ──────────────────────────────────────
-// Fixtures are real production responses captured 2026-11-19 (lists trimmed).
+// Fixtures contain synthetic values for response-shape tests.
 
 function fixture(name: string): unknown {
   return JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8'));
@@ -1228,27 +1228,27 @@ describe('expiryImpact()', () => {
     const { fetchFn } = makeMockFetch(200, fixture('expiry_impact_live.json'));
     const r = await makeClient(fetchFn).expiryImpact('SPY');
     expect(r.symbol).toBe('SPY');
-    expect(r.underlying_price).toBe(735.885);
+    expect(r.underlying_price).toBe(700);
     expect(r.selected_expiry).toBe('2026-11-19');
     expect(r.available_expiries).toEqual(['2026-11-19', '2026-11-20', '2026-11-23']);
-    expect(r.current.contract_count).toBe(9891);
+    expect(r.current.contract_count).toBe(9000);
     expect(r.current.status).toBeUndefined();
     expect(r.excluding_expiry.status).toBe('available');
-    expect(r.impact.removed_gross_share_pct).toBeCloseTo(4.374061987278384, 12);
+    expect(r.impact.removed_gross_share_pct).toBeCloseTo(4.0, 12);
     expect(r.impact.net_sign_changed).toBe(false);
-    expect(r.impact.largest_gross_reductions[0].strike).toBe(740);
-    expect(r.impact.strongest_remaining_concentrations[1].remaining_net_gex_usd).toBeCloseTo(-984227977.1005697, 4);
+    expect(r.impact.largest_gross_reductions[0].strike).toBe(705);
+    expect(r.impact.strongest_remaining_concentrations[1].remaining_net_gex_usd).toBeCloseTo(-987000000, 4);
     expect(r.strikes[0].excluded_gross_gex_usd).toBe(0);
     expect(r.facts[0].code).toBe('expiry_gross_share');
     expect(r.facts[0].supporting_values['expiry']).toBe('2026-11-19');
-    expect(r.facts[1].supporting_values['remaining_contract_count']).toBe(9738);
-    expect(r.reasons[0].contract_count).toBe(600);
+    expect(r.facts[1].supporting_values['remaining_contract_count']).toBe(8850);
+    expect(r.reasons[0].contract_count).toBe(500);
     expect(r.reasons[2].contract_count).toBeNull();
     expect(r.oi_as_of).toBeNull();
-    expect(r.observed_max_strike).toBe(1480);
+    expect(r.observed_max_strike).toBe(1100);
     expect(r.analysis_type).toBe('expiry_removal_sensitivity');
     expect(r.endpoint_version).toBe('2026.09.30');
-    expect(r.data_as_of?.node).toBe('fa4');
+    expect(r.data_as_of?.node).toBe('api-1');
   });
 
   it('throws TierRestrictedError below Growth', async () => {
@@ -1294,20 +1294,20 @@ describe('strikeDependency()', () => {
     const { fetchFn } = makeMockFetch(200, fixture('strike_dependency_live.json'));
     const r = await makeClient(fetchFn).strikeDependency('SPY', { strike: 670 });
     expect(r.strike).toBe(670);
-    expect(r.distance_from_spot_pct).toBeCloseTo(-8.953165236416016, 12);
-    expect(r.contract_count).toBe(48);
+    expect(r.distance_from_spot_pct).toBeCloseTo(-4.29, 12);
+    expect(r.contract_count).toBe(50);
     expect(r.analysis_type).toBe('strike_attribution');
     expect(r.by_expiry[0].expiry).toBe('2026-11-19');
     expect(r.by_expiry[0].valuation_cutoff_at).toBe('2026-11-19T21:00:00Z');
     expect(r.by_expiry[0].settlement_at).toBeNull();
     expect(r.by_expiry[0].calendar_days_to_expiry).toBe(0);
     expect(r.by_expiry[0].call_gex_usd).toBe(0);
-    expect(r.by_expiry[1].share_of_strike_gross_pct).toBeCloseTo(4.203198667972151, 12);
+    expect(r.by_expiry[1].share_of_strike_gross_pct).toBeCloseTo(4.0, 12);
     expect(r.by_expiry[1].status).toBeUndefined();
     expect(r.dominant_expiry).toBe('2026-12-18');
-    expect(r.dominant_expiry_share_pct).toBeCloseTo(22.973602773735948, 12);
+    expect(r.dominant_expiry_share_pct).toBeCloseTo(25.0, 12);
     expect(r.endpoint_version).toBe('2026.09.30');
-    expect(r.data_as_of?.node).toBe('fa4');
+    expect(r.data_as_of?.node).toBe('api-1');
   });
 
   it('throws TierRestrictedError below Growth', async () => {

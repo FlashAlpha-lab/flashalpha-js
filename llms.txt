@@ -195,7 +195,7 @@ Growth+ / Alpha+.
 
 ## Try without writing code
 
-- Interactive playground (Swagger UI): https://lab.flashalpha.com/swagger
+- Interactive playground: https://flashalpha.com/docs/playground
 - Sign up for an API key: https://flashalpha.com
 
 ## Tiers
