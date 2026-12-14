@@ -213,6 +213,6 @@ included (`Backtester`, `iterDays`, `iterMinutes`, `replay`).
 
 ## Reference
 
-- Live API docs and playground: https://lab.flashalpha.com/swagger
+- Live API docs and playground: https://flashalpha.com/docs/playground
 - Pricing and tiers: https://flashalpha.com
 - GitHub: https://github.com/FlashAlpha-lab/flashalpha-js

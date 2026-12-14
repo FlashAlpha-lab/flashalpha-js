@@ -29,6 +29,7 @@ const expiry = (chain.expirations ?? [])
   .map((e) => e.expiration)
   .filter((d): d is string => d !== undefined && d > today)
   .sort()[0];
+if (!expiry) throw new Error('No AAPL expiry after today');
 
 // Gamma exposure by strike for that expiry
 const gex = await fa.gex('AAPL', { expiration: expiry });
