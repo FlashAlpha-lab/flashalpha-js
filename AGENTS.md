@@ -30,8 +30,8 @@ the following in a JavaScript or TypeScript project:
   `advVolatility(symbol)` for SVI calibration and arbitrage detection.
 - **Black-Scholes-Merton pricing** — `greeks(opts)` returns first,
   second, and third-order greeks plus theoretical price for any
-  `(spot, strike, dte, sigma)` point. Pure-math, no API key required
-  for the Free tier.
+  `(spot, strike, dte, sigma)` point. Pure math, included in the Free
+  plan (an API key is required).
 - **Implied-vol root-finding** — `iv(opts)` solves IV from a market
   price.
 - **Kelly-criterion position sizing** — `kelly(opts)` returns the
@@ -151,16 +151,31 @@ quoted for hours while its feed is perfectly healthy.
 
 ## Minimal usage
 
+Start with key levels on a stock. This call works on a Free API key:
+
 ```ts
 import { FlashAlpha } from 'flashalpha';
 
-const client = new FlashAlpha(apiKey);
+const client = new FlashAlpha(process.env.FLASHALPHA_API_KEY!);
+const { levels } = await client.exposureLevels('AAPL');
+//   levels.call_wall, levels.put_wall  => number | null
+//   levels.gamma_flip_status           => 'available' means the level is verified
+if (levels?.gamma_flip_status === 'available') {
+  console.log('Gamma flip:', levels.gamma_flip);
+}
+```
+
+With a Growth key, get the full dealer picture for SPY:
+
+```ts
 const summary = await client.exposureSummary('SPY');
-//   summary.regime              => 'positive_gamma' | 'negative_gamma' | ...
-//   summary.gamma_flip          => number | null (often null when withheld)
-//   summary.gamma_flip_status   => 'available' | withholding reason (string)
+//   summary.regime              => 'positive_gamma' | 'negative_gamma' | 'unknown' | ...
 //   summary.exposures.net_gex   => number | null
 ```
+
+Use `gamma_flip` as a level only when `gamma_flip_status` is `"available"`.
+Any other status means the level is unverified or missing. The field can hold
+a number then, so a null check is not enough.
 
 ## Setup
 
@@ -168,24 +183,21 @@ const summary = await client.exposureSummary('SPY');
    `fetch` and has zero runtime dependencies).
 2. Get an API key at https://flashalpha.com.
 3. Pass it to the constructor: `new FlashAlpha(process.env.FLASHALPHA_API_KEY!)`.
-4. For free-tier-only endpoints (`greeks`, `iv`, `gex`, `dex`, `vex`,
-   `chex`, `surface`, `stockQuote`, `tickers`, `health`) the API key
-   is still recommended (rate limits) but not strictly required for
-   `health`.
+4. A Free key covers stocks such as AAPL: `exposureLevels`, `gex` for one
+   listed expiry after today, `stockSummary`, `stockQuote`, `greeks`, `iv`,
+   `options`, `tickers` and `symbols`. SPY, QQQ and index symbols need Basic.
+5. `surface`, `universe` and `health` work without a key.
 
-## Tier-restricted endpoints
+## Plan-restricted endpoints
 
-`exposureSummary`, `exposureLevels`, `exposureSheet`,
-`exposureTermStructure`, `exposureBasket`, `exposureOiDiff`,
-`narrative`, `zeroDte`, `optionQuote`, `volatility`, `liquidity`,
-`skewTerm`, `spotVolCorrelation`, `vixState`, `kelly`, `screener`,
-`maxPain`, `expectedMove`, the `strategy*`, `earnings*`, and
-`structure*` families, the `flowZeroDte*` family, `vrp`, `vrpHistory`,
-`surfaceSvi`, `dispersion`, `flowDealerPremium`, `flowStockBars`, and
-`advVolatility` require Basic+, Growth+, or Alpha+ depending on the
-endpoint. `surface`, `universe`, and `health` are public. The SDK
-throws `TierRestrictedError` when the calling key's tier is below the
-endpoint minimum — catch it and surface a helpful upgrade message.
+`dex`, `vex`, `chex`, `maxPain`, `expectedMove`, `structurePnl`,
+`structureGreeks` and `strategyExpiryPositioning` need Basic. Most exposure,
+volatility, strategy and earnings methods need Growth. `vrp`, `advVolatility`,
+`surfaceSvi`, `dispersion` and the raw flow feed need Alpha. The plan for every
+method is in [llms.txt](llms.txt) under "Plans".
+
+The SDK throws `TierRestrictedError` when the key's plan is below the
+endpoint's minimum. Catch it and tell the user which plan the call needs.
 
 ## Errors
 
